@@ -1,6 +1,6 @@
 # Gigabrain
 
-Minimal multi-LLM agent built with Bun and TypeScript.
+Minimal LLM agent
 
 It supports:
 
@@ -9,7 +9,8 @@ It supports:
 - Claude
 - an OpenTUI terminal interface
 - simple in-memory conversation history
-- a small tool loop that is easy to extend
+- streaming assistant output
+- a small local tool loop that is easy to extend
 
 ## Setup
 
@@ -41,12 +42,15 @@ Start the interactive TUI:
 bun run start
 ```
 
-You can also choose a provider or model up front:
+If you do not pass a provider, Gigabrain picks the first configured provider it finds in your environment.
+
+You can also choose a provider, model, or system prompt up front:
 
 ```bash
 bun run start --provider gemini
 bun run start --provider claude --model claude-sonnet-4-5-20250929
 bun run start --provider openai --model gpt-5.2
+bun run start --system "You are a terse research assistant."
 ```
 
 Typecheck the project:
@@ -60,44 +64,23 @@ bun run typecheck
 Inside the TUI:
 
 - `:help` shows available commands
-- `:provider <openai|gemini|claude>` switches providers
+- `:provider <openai|gemini|claude> [model]` switches providers and can optionally set the model at the same time
 - `:model <model-name>` switches models
 - `:reset` clears the current session history
 - `:status` shows the active provider and model
-- `:exit` quits the app
+- `:exit` or `:quit` quits the app
 - `Enter` sends the current prompt
 - `Esc` clears the current input
+- `Cmd+C` copies selected transcript text
 - `Ctrl+C` quits the app cleanly
-
-## Project Structure
-
-```text
-src/
-  agent/
-    core.ts
-    types.ts
-  providers/
-    claude.ts
-    gemini.ts
-    index.ts
-    openai.ts
-  tools/
-    builtin/
-    index.ts
-    types.ts
-  utils/
-    env.ts
-    json.ts
-    stream.ts
-```
 
 ## How It Works
 
 1. The OpenTUI app reads your input and passes it to `AgentSession`.
-2. `AgentSession` sends the conversation history plus available tool definitions to the active provider adapter.
+2. `AgentSession` sends the conversation history, system prompt, and available tool definitions to the active provider adapter.
 3. The provider adapter streams text back to the terminal.
 4. If the model requests a tool, the session executes it locally and appends the tool result to history.
-5. The loop repeats until the model returns a final answer with no more tool calls.
+5. The loop repeats until the model returns a final answer with no more tool calls, up to a small safety limit on tool iterations.
 
 ## Built-In Tools
 
@@ -107,7 +90,7 @@ The starter agent includes a few small tools for validating the loop:
 - `echo`
 - `webFetch`
 
-`webFetch` fetches `http` and `https` URLs, follows redirects, applies a timeout, limits response size, and returns cleaned text for HTML, plain text, JSON, and XML responses.
+`webFetch` fetches `http` and `https` URLs, follows redirects, applies a timeout, limits response size, and returns cleaned text for HTML, plain text, JSON, JavaScript, XML, and form-encoded responses. It also returns metadata such as status, final URL, content type, optional page title, and whether the response was truncated.
 
 ## Extending The Agent
 
