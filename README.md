@@ -101,10 +101,13 @@ src/
 
 ## Built-In Tools
 
-The starter agent includes two small tools for validating the loop:
+The starter agent includes a few small tools for validating the loop:
 
 - `getTime`
 - `echo`
+- `webFetch`
+
+`webFetch` fetches `http` and `https` URLs, follows redirects, applies a timeout, limits response size, and returns cleaned text for HTML, plain text, JSON, and XML responses.
 
 ## Extending The Agent
 

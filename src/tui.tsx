@@ -1,6 +1,6 @@
-import type { ScrollBoxRenderable } from "@opentui/core";
+import { RGBA, SyntaxStyle, type ScrollBoxRenderable } from "@opentui/core";
 import { useKeyboard, useRenderer } from "@opentui/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { AgentSession } from "./agent/core";
 import type { AgentToolCall, ProviderName } from "./agent/types";
@@ -128,6 +128,23 @@ export function GigabrainApp({ session, configuredProviders }: GigabrainAppProps
   const [transcript, setTranscript] = useState<TranscriptEntry[]>(() =>
     buildWelcomeEntries(session, configuredProviders),
   );
+  const markdownSyntaxStyle = useMemo(
+    () =>
+      SyntaxStyle.fromStyles({
+        default: { fg: RGBA.fromHex("#cbd5e1") },
+        "markup.heading": { fg: RGBA.fromHex("#e2e8f0"), bold: true },
+        "markup.strong": { bold: true },
+        "markup.italic": { italic: true },
+        "markup.strikethrough": { dim: true },
+        "markup.raw": { fg: RGBA.fromHex("#93c5fd") },
+        "markup.link": { fg: RGBA.fromHex("#67e8f9") },
+        "markup.link.label": { fg: RGBA.fromHex("#67e8f9"), underline: true },
+        "markup.link.url": { fg: RGBA.fromHex("#38bdf8"), underline: true },
+      }),
+    [],
+  );
+
+  useEffect(() => () => markdownSyntaxStyle.destroy(), [markdownSyntaxStyle]);
 
   const syncInputValue = useCallback((value: string) => {
     latestInputValue.current = value;
@@ -338,7 +355,17 @@ export function GigabrainApp({ session, configuredProviders }: GigabrainAppProps
                     <text fg={getEntryColor(entry.kind)}>
                       <strong>{entry.title}</strong>
                     </text>
-                    <text fg={entry.kind === "user" ? "#e2e8f0" : "#cbd5e1"}>{entry.text}</text>
+                    {entry.kind === "assistant" ? (
+                      <markdown
+                        content={entry.text}
+                        syntaxStyle={markdownSyntaxStyle}
+                        streaming={entry.id === activeAssistantEntryId.current}
+                        conceal
+                        width="100%"
+                      />
+                    ) : (
+                      <text fg={entry.kind === "user" ? "#e2e8f0" : "#cbd5e1"}>{entry.text}</text>
+                    )}
                   </box>
                 ))}
               </box>
