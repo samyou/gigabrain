@@ -7,7 +7,7 @@ It supports:
 - OpenAI
 - Gemini
 - Claude
-- streaming terminal responses
+- an OpenTUI terminal interface
 - simple in-memory conversation history
 - a small tool loop that is easy to extend
 
@@ -35,7 +35,7 @@ ANTHROPIC_API_KEY=...
 
 ## Run
 
-Start the interactive CLI:
+Start the interactive TUI:
 
 ```bash
 bun run start
@@ -55,9 +55,9 @@ Typecheck the project:
 bun run typecheck
 ```
 
-## CLI Commands
+## TUI Commands
 
-Inside the CLI:
+Inside the TUI:
 
 - `:help` shows available commands
 - `:provider <openai|gemini|claude>` switches providers
@@ -65,6 +65,9 @@ Inside the CLI:
 - `:reset` clears the current session history
 - `:status` shows the active provider and model
 - `:exit` quits the app
+- `Enter` sends the current prompt
+- `Esc` clears the current input
+- `Ctrl+C` quits the app cleanly
 
 ## Project Structure
 
@@ -90,7 +93,7 @@ src/
 
 ## How It Works
 
-1. The CLI reads your input and passes it to `AgentSession`.
+1. The OpenTUI app reads your input and passes it to `AgentSession`.
 2. `AgentSession` sends the conversation history plus available tool definitions to the active provider adapter.
 3. The provider adapter streams text back to the terminal.
 4. If the model requests a tool, the session executes it locally and appends the tool result to history.

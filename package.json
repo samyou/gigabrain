@@ -17,6 +17,10 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
     "@google/genai": "^1.44.0",
-    "openai": "^6.27.0"
+    "@opentui/core": "^0.1.86",
+    "@opentui/react": "^0.1.86",
+    "@types/react": "^19.2.14",
+    "openai": "^6.27.0",
+    "react": "^19.2.4"
   }
 }
